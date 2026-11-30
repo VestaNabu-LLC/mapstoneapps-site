@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inactive accounts in Jira admin groups: how to find and remove them</title><meta name="description" content="A deactivated account can still be a member of a Jira administrator group. How to find those accounts by hand in Jira Cloud, what to do with them, and what to write down."><meta name="theme-color" content="#070a12">
+<link rel="canonical" href="https://mapstoneapps.com/ledgerstone/jira-inactive-admins/">
+<meta property="og:site_name" content="Mapstone Apps"><meta property="og:type" content="article"><meta property="og:title" content="Inactive accounts in Jira admin groups: how to find and remove them"><meta property="og:description" content="Find who holds Administer Jira, read each group's members, and remove the accounts that should not be there."><meta property="og:url" content="https://mapstoneapps.com/ledgerstone/jira-inactive-admins/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%236366f1%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate(4%204)%20scale(.75)%22%3E%3Cpath%20d%3D%22M16%203%205%207v8c0%207%204.7%2011.7%2011%2014%206.3-2.3%2011-7%2011-14V7L16%203Z%22%2F%3E%3Cpath%20d%3D%22M10%2013h12M10%2017.5h12M12.5%2022h7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="/style.css?v=0b87b627">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Inactive accounts in Jira admin groups: how to find and remove them","datePublished":"2026-11-30","dateModified":"2026-11-30","author":{"@type":"Organization","name":"Mapstone Apps"},"publisher":{"@type":"Organization","name":"Mapstone Apps","url":"https://mapstoneapps.com/"},"mainEntityOfPage":"https://mapstoneapps.com/ledgerstone/jira-inactive-admins/"}</script>
+</head><body>
+<div class="sky" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<header data-of="the brand"><nav><a class="brand" href="https://mapstoneapps.com/">Mapstone Apps</a><a href="https://mapstoneapps.com/ledgerstone/" aria-current="true">Ledgerstone</a><a href="https://mapstoneapps.com/flagstone/">Flagstone</a><a href="https://mapstoneapps.com/adminkits/">Admin Kits</a><a href="https://mapstoneapps.com/#contact">Contact</a></nav></header>
+<nav class="subnav" aria-label="Ledgerstone"><div class="subnav-in"><a class="subnav-name" href="/ledgerstone/"><span class="mark"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3 5 7v8c0 7 4.7 11.7 11 14 6.3-2.3 11-7 11-14V7L16 3Z"/><path d="M10 13h12M10 17.5h12M12.5 22h7"/></svg></span>Ledgerstone</a><a href="/ledgerstone/">Overview</a><a href="/ledgerstone/guide/">Guide</a><a href="/ledgerstone/support/">Support</a><a href="/ledgerstone/privacy/">Privacy</a><a href="/ledgerstone/security/">Security</a></div></nav>
+<main>
+<header class="doc-head"><span class="eyebrow"><i></i>Security guide</span>
+<h1>Inactive accounts in <span class="grad">Jira admin groups</span></h1>
+<p class="lede">A person leaves, their account is deactivated, and everyone assumes their access is gone. But a deactivated or suspended account can still be listed as a member of an administrator group. Here is why that matters in Jira Cloud, how to find those accounts by hand, and what to write down.</p>
+<p class="doc-meta">Published 30 November 2026 · Jira Cloud · A practical guide, not legal advice</p></header>
+
+<div class="doc">
+<nav class="toc" aria-label="Contents"><b>Contents</b><ol>
+<li><a href="#why">Why it matters</a></li><li><a href="#which">Which groups are admin groups</a></li><li><a href="#holders">1. Who holds Administer Jira</a></li><li><a href="#members">2. Each group's members</a></li><li><a href="#decide">3. Remove or keep</a></li><li><a href="#record">What to write down</a></li><li><a href="#again">Why it keeps coming back</a></li><li><a href="#ledgerstone">The same check on one page</a></li>
+</ol></nav>
+<article>
+
+<h2 id="why">Why an inactive account in an admin group matters</h2>
+<p>An inactive account cannot sign in today. The problem is tomorrow. Deactivated accounts are often reactivated later: a contractor returns, someone comes back from leave, an account is switched on for a one-off job. If nobody re-checks what the account belonged to, it comes back with administrator rights, and nobody decided that on purpose.</p>
+<p>Two more reasons to clean these up:</p>
+<ul>
+<li><strong>Reviews get noisy.</strong> If an admin group lists people who no longer work with you, every access review has to explain them again.</li>
+<li><strong>You cannot tell who is really an admin.</strong> A member list that mixes live and inactive accounts hides the real answer to "who can administer our site?".</li>
+</ul>
+
+<h2 id="which">Which groups are admin groups</h2>
+<p>Start from what a group is granted, not from its name. The groups that matter here are the ones that hold the <strong>Administer Jira</strong> global permission. Names are a weak guide: a group called "Support" can hold Administer Jira, and a group called "Admins" can hold nothing.</p>
+<div class="note"><strong>Names changed.</strong> Jira Cloud now calls projects <strong>spaces</strong> and issues <strong>work items</strong>. If a menu path below does not match your screen, use the search box in Jira settings.</div>
+
+<h2 id="holders">1. Find who holds Administer Jira</h2>
+<ul>
+<li>Go to Settings (the gear icon) → System → Global permissions.</li>
+<li>List every group and every user that holds <strong>Administer Jira</strong>. Note anything broad, such as a group that contains most of the company.</li>
+</ul>
+<p>You now have the list of groups to open. If a person holds Administer Jira by name and not only through a group, note that too: removing them from a group will not remove it.</p>
+
+<h2 id="members">2. Read each group's members</h2>
+<ul>
+<li>In Atlassian Administration (admin.atlassian.com), open Directory → Groups and open each group you wrote down.</li>
+<li>Check every member: still with the company, still needs admin, account still active.</li>
+<li>Look for accounts that are deactivated or suspended, and for accounts that belong to apps and not people. An app's account should be there for a reason you can name.</li>
+</ul>
+
+<h2 id="decide">3. Remove or keep, and say why</h2>
+<p>For each inactive account in an admin group, decide:</p>
+<ul>
+<li><strong>Remove it from the group.</strong> This is the normal answer. If the person returns, add them back on purpose, with the access they need then.</li>
+<li><strong>Keep it, with a reason.</strong> Rare, for example while a handover is open. Write the reason and a date to look again.</li>
+</ul>
+<p>Keep the admin group small and named. Fewer admins means fewer accounts that can open everything up.</p>
+
+<h2 id="record">What to write down</h2>
+<ul>
+<li>The date, and who did the check.</li>
+<li>Which groups and users hold Administer Jira.</li>
+<li>Each admin group and how many members it had.</li>
+<li>Every inactive account found, and what you did about it.</li>
+<li>Anything you could not check, and why.</li>
+</ul>
+<p>That short record turns a one-off clean-up into evidence at your next review (see the <a href="/ledgerstone/jira-access-review-soc2-iso27001/">access review for SOC 2 and ISO 27001</a>). Next time, compare against it and you will see what changed.</p>
+
+<h2 id="again">Why it keeps coming back</h2>
+<p>Accounts become inactive all the time, and people are added to groups all the time, so the list is never finished. Done by hand, the check is a few screens per group, and on a schedule it is easy to skip. Admin groups are one of six checks in the <a href="/ledgerstone/jira-permission-audit-checklist/">Jira permission audit checklist</a>; for the wider question of who can get into a space, read <a href="/ledgerstone/who-has-access-to-a-jira-space/">who has access to a Jira space</a>.</p>
+
+<h2 id="ledgerstone">The same check on one page with Ledgerstone</h2>
+<p><a href="/ledgerstone/">Ledgerstone</a> is a Jira Cloud app that reads permission schemes, space roles and groups across your site and puts the result on one page. It reads every group's size, and the full membership of administrative groups, whatever they are called. An inactive account that is still a member of an administrative group is graded <span class="sev high">High</span> and named on the page, and an administrative group it could not read completely says <span class="sev unk">Could not verify</span>, never "fine". The first audit runs when you open the app, then it runs by itself every week.</p>
+<ul>
+<li><strong>Read-only:</strong> built on Atlassian Forge with read scopes only, so it cannot change anything in Jira. You remove the accounts yourself; Ledgerstone shows where they are.</li>
+<li><strong>Nothing leaves Atlassian:</strong> no network calls outside Atlassian. Inactive members' names are read live from Jira and shown on the page, not stored.</li>
+<li><strong>Free for sites up to 10 users;</strong> then $1.50 per user per month, with a 30-day free trial.</li>
+</ul>
+<p><a href="https://marketplace.atlassian.com/apps/861443927/ledgerstone-permission-audit-for-jira?hosting=cloud&amp;tab=overview">Try Ledgerstone free on the Atlassian Marketplace</a>, read <a href="/ledgerstone/guide/">how it works</a>, or <a href="/ledgerstone/support/#contact">send us a message</a>.</p>
+<div class="note">Spotted a menu that moved? <a href="/ledgerstone/support/?topic=website-feedback#contact">Tell us</a> and we will update this page.</div>
+
+</article></div></main>
+<footer data-of="the brand"><a href="https://mapstoneapps.com/terms/">Terms</a> &middot; <a href="https://mapstoneapps.com/privacy/">Privacy</a> &middot; <a href="https://mapstoneapps.com/refunds/">Refunds</a><p>© 2026 VestaNabu LLC</p><p>Independent apps and workbooks for Atlassian Cloud. Not affiliated with Atlassian.</p><p>Atlassian, Jira and Confluence are trademarks of Atlassian.</p></footer>
+<script src="/site.js?v=6b08b9c7" defer></script>
+</body></html>
