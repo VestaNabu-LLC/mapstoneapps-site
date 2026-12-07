@@ -1,0 +1,81 @@
+<title>Jira filters and dashboards shared with everyone: how to find and fix them</title>
+<meta name="description" content="A Jira filter or dashboard shared with the public or with every logged-in user can show work items to people who should not see them. How to find those by hand in Jira Cloud, what to change, and what to write down.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Jira filters and dashboards shared with everyone: how to find and fix them">
+<meta property="og:description" content="Find the filters and dashboards shared too widely, read what they show, and narrow or delete them.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Jira filters and dashboards shared with everyone: how to find and fix them","datePublished":"2026-12-07","dateModified":"2026-12-07","author":{"@type":"Organization","name":"Mapstone Apps"},"publisher":{"@type":"Organization","name":"Mapstone Apps","url":"https://mapstoneapps.com/"},"mainEntityOfPage":"https://mapstoneapps.com/ledgerstone/jira-shared-filters-dashboards/"}</script>
+<main>
+<header class="doc-head"><span class="eyebrow"><i></i>Security guide</span>
+<h1>Jira filters and dashboards <span class="grad">shared with everyone</span></h1>
+<p class="lede">A filter is a saved search; a dashboard is a page of gadgets that show search results. Both can be shared with a group, a space, every logged-in user or the whole internet. One left open years ago and never reviewed is a quiet way for work item details to reach people who should not see them. Here is how to find those by hand, what to change, and what to write down.</p>
+<p class="doc-meta">Published 7 December 2026 · Jira Cloud · A practical guide, not legal advice</p></header>
+
+<div class="doc">
+<nav class="toc" aria-label="Contents"><b>Contents</b><ol>
+<li><a href="#why">Why it matters</a></li><li><a href="#who">1. Who may share</a></li><li><a href="#filters">2. Shared filters</a></li><li><a href="#dashboards">3. Shared dashboards</a></li><li><a href="#read">4. Read what they show</a></li><li><a href="#change">What to change</a></li><li><a href="#record">What to write down</a></li><li><a href="#ledgerstone">The same check on one page</a></li>
+</ol></nav>
+<article>
+
+<h2 id="why">Why a wide share matters</h2>
+<ul>
+<li><strong>Shared publicly</strong> ("Anyone on the web") means no login is needed. Whoever has the link can open the filter or dashboard.</li>
+<li><strong>Shared with every logged-in user</strong> is narrower: everyone with an account on your site, which includes contractors and anyone else you gave an account.</li>
+</ul>
+<p>A shared filter only leaks if its query returns work items the audience should not see, and a dashboard only if its gadgets show them. So there are two questions: who is it shared with, and what does it show. Either share can be intended, such as a public roadmap. The risk is the one nobody remembers making.</p>
+<p>There is a second problem. A filter or dashboard whose owner has left has nobody responsible for it, and nobody who will notice when it starts showing the wrong things.</p>
+<div class="note"><strong>Names changed.</strong> Jira Cloud now calls projects <strong>spaces</strong> and issues <strong>work items</strong>. If a menu path below does not match your screen, use the search box in Jira settings.</div>
+
+<h2 id="who">1. Check who may share at all</h2>
+<ul>
+<li>Go to Settings (the gear icon) → System → Global permissions. You need the <strong>Administer Jira</strong> global permission.</li>
+<li>Note who holds <strong>Share dashboards and filters</strong>. If it is everyone, expect many shared filters and dashboards.</li>
+</ul>
+
+<h2 id="filters">2. Find the shared filters</h2>
+<ul>
+<li>Go to Settings → System → Filters to search the site's shared filters. Admins can change a filter's owner or delete it there.</li>
+<li>Flag every filter shared publicly or with every logged-in user, and every filter whose owner has left.</li>
+</ul>
+
+<h2 id="dashboards">3. Find the shared dashboards</h2>
+<ul>
+<li>Go to Settings → System → Dashboards (under Shared items). The search shows each dashboard's owner and who it is shared with.</li>
+<li>Flag the same two things: a share with the public or with every logged-in user, and an owner who has left.</li>
+</ul>
+
+<h2 id="read">4. Read what they show</h2>
+<ul>
+<li>Open each flagged filter and read its query: which spaces and which work items does it return?</li>
+<li>Open each flagged dashboard and look at its gadgets. Gadgets can show work item summaries too.</li>
+</ul>
+
+<h2 id="change">What to change</h2>
+<ul>
+<li><strong>Narrow it.</strong> Replace a wide share with the group, space or role that actually needs it.</li>
+<li><strong>Delete it</strong> if nobody uses it.</li>
+<li><strong>Give it an owner.</strong> If the owner has left, change the owner first, then decide whether to keep it.</li>
+<li><strong>Keep it, with a reason.</strong> If something must stay public, make sure its query shows only what you meant to publish, and write down who owns it.</li>
+</ul>
+<p>The same two audiences can appear in permission schemes and global permissions as well: see <a href="/ledgerstone/jira-anonymous-access/">Jira anonymous access</a>.</p>
+
+<h2 id="record">What to write down</h2>
+<ul>
+<li>The date, and who did the check.</li>
+<li>How many filters and dashboards you looked at.</li>
+<li>Every wide share found, and what you did about it.</li>
+<li>Every wide share you decided to keep, with its owner and the reason.</li>
+</ul>
+<p>Repeat it every quarter, or before an audit (see the <a href="/ledgerstone/jira-access-review-soc2-iso27001/">access review for SOC 2 and ISO 27001</a>). Shares come back: a copied filter or a new dashboard can start out wide. Filters and dashboards are one of six checks in the <a href="/ledgerstone/jira-permission-audit-checklist/">Jira permission audit checklist</a>.</p>
+
+<h2 id="ledgerstone">The same check on one page with Ledgerstone</h2>
+<p><a href="/ledgerstone/">Ledgerstone</a> is a Jira Cloud app that reads your saved filters and dashboards, with their owners and who they are shared with, and lists them on its "Filters &amp; dashboards" page. A share with anyone on the web is graded <span class="sev high">High</span>, a share with every logged-in user Medium, and an area it could not read completely says <span class="sev unk">Could not verify</span>, never "fine". Each flagged item shows its name, its owner, who it is shared with and a link to the Jira page where you fix it, and an owner whose account is inactive is marked. The first audit runs when you open the app, then it runs by itself every week.</p>
+<ul>
+<li><strong>It says what it could see:</strong> the page shows how many filters and dashboards were scanned, and whether each list is site-wide or only your own view. Dashboards are always listed from your own view.</li>
+<li><strong>Read-only:</strong> built on Atlassian Forge with read scopes only, so it cannot change anything in Jira. You narrow or delete the shares yourself; Ledgerstone shows where they are.</li>
+<li><strong>Nothing leaves Atlassian:</strong> no network calls outside Atlassian.</li>
+<li><strong>Free for sites up to 10 users;</strong> then $1.50 per user per month, with a 30-day free trial.</li>
+</ul>
+<p><a href="https://marketplace.atlassian.com/apps/861443927/ledgerstone-permission-audit-for-jira?hosting=cloud&amp;tab=overview">Try Ledgerstone free on the Atlassian Marketplace</a>, read <a href="/ledgerstone/guide/">how it works</a>, or <a href="/ledgerstone/support/#contact">send us a message</a>.</p>
+<div class="note">Spotted a menu that moved? <a href="/ledgerstone/support/?topic=website-feedback#contact">Tell us</a> and we will update this page.</div>
+
+</article></div></main>
