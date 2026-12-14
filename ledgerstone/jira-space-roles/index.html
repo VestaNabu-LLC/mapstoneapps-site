@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jira space roles held by too many people: how to find and fix them</title><meta name="description" content="A Jira role that contains a whole company group, or everyone with product access, makes a careful permission scheme wide open. How to find those roles by hand in Jira Cloud, what to change, and what to write down."><meta name="theme-color" content="#070a12">
+<link rel="canonical" href="https://mapstoneapps.com/ledgerstone/jira-space-roles/">
+<meta property="og:site_name" content="Mapstone Apps"><meta property="og:type" content="article"><meta property="og:title" content="Jira space roles held by too many people: how to find and fix them"><meta property="og:description" content="Read the default roles and each space's members, find the roles a whole group holds, and narrow them."><meta property="og:url" content="https://mapstoneapps.com/ledgerstone/jira-space-roles/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%236366f1%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate(4%204)%20scale(.75)%22%3E%3Cpath%20d%3D%22M16%203%205%207v8c0%207%204.7%2011.7%2011%2014%206.3-2.3%2011-7%2011-14V7L16%203Z%22%2F%3E%3Cpath%20d%3D%22M10%2013h12M10%2017.5h12M12.5%2022h7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="/style.css?v=0b87b627">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Jira space roles held by too many people: how to find and fix them","datePublished":"2026-12-14","dateModified":"2026-12-14","author":{"@type":"Organization","name":"Mapstone Apps"},"publisher":{"@type":"Organization","name":"Mapstone Apps","url":"https://mapstoneapps.com/"},"mainEntityOfPage":"https://mapstoneapps.com/ledgerstone/jira-space-roles/"}</script>
+</head><body>
+<div class="sky" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<header data-of="the brand"><nav><a class="brand" href="https://mapstoneapps.com/">Mapstone Apps</a><a href="https://mapstoneapps.com/ledgerstone/" aria-current="true">Ledgerstone</a><a href="https://mapstoneapps.com/flagstone/">Flagstone</a><a href="https://mapstoneapps.com/adminkits/">Admin Kits</a><a href="https://mapstoneapps.com/#contact">Contact</a></nav></header>
+<nav class="subnav" aria-label="Ledgerstone"><div class="subnav-in"><a class="subnav-name" href="/ledgerstone/"><span class="mark"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3 5 7v8c0 7 4.7 11.7 11 14 6.3-2.3 11-7 11-14V7L16 3Z"/><path d="M10 13h12M10 17.5h12M12.5 22h7"/></svg></span>Ledgerstone</a><a href="/ledgerstone/">Overview</a><a href="/ledgerstone/guide/">Guide</a><a href="/ledgerstone/support/">Support</a><a href="/ledgerstone/privacy/">Privacy</a><a href="/ledgerstone/security/">Security</a></div></nav>
+<main>
+<header class="doc-head"><span class="eyebrow"><i></i>Security guide</span>
+<h1>Jira space roles <span class="grad">held by too many people</span></h1>
+<p class="lede">Jira Cloud grants most access through roles, and a role is only as narrow as whoever sits inside it. A role that quietly contains a whole company group, or everyone with product access, turns a careful permission scheme into a wide-open one. Here is how to find those roles by hand, what to change, and what to write down.</p>
+<p class="doc-meta">Published 14 December 2026 · Jira Cloud · A practical guide, not legal advice</p></header>
+
+<div class="doc">
+<nav class="toc" aria-label="Contents"><b>Contents</b><ol>
+<li><a href="#what">What a role is</a></li><li><a href="#defaults">1. The default roles</a></li><li><a href="#spaces">2. Each space's members</a></li><li><a href="#broad">3. The two broad cases</a></li><li><a href="#change">What to change</a></li><li><a href="#record">What to write down</a></li><li><a href="#slow">Why this is slow</a></li><li><a href="#ledgerstone">The same check on one page</a></li>
+</ol></nav>
+<article>
+
+<h2 id="what">What a role is</h2>
+<p>A space role (project role) is a named bucket, such as Administrators, Developers or Viewers. A permission scheme grants a permission to the bucket, for example "Administer Projects" to Administrators. Whoever is in the bucket gets the permission.</p>
+<ul>
+<li><strong>Default members</strong> are set once for the whole site. They are the starting point for new spaces.</li>
+<li><strong>Members in each space</strong> can differ from the default.</li>
+</ul>
+<p>Members of a role can be single people or groups. A group is a name, not a list, so a role holding one group can hold hundreds of people.</p>
+<div class="note"><strong>Names changed.</strong> Jira Cloud now calls projects <strong>spaces</strong> and issues <strong>work items</strong>. If a menu path below does not match your screen, use the search box in Jira settings.</div>
+
+<h2 id="defaults">1. Read the default roles</h2>
+<ul>
+<li>Go to Settings (the gear icon) → System → Space roles (formerly project roles). You need the <strong>Administer Jira</strong> global permission.</li>
+<li>For each role, <strong>Manage Default Members</strong> shows who new spaces get by default. Changes there apply to new spaces only. Pay most attention to the Administrators role, and to any role your permission schemes use for Browse Projects or Administer Projects.</li>
+</ul>
+
+<h2 id="spaces">2. Read each space's own members</h2>
+<ul>
+<li>For each space, open <strong>Space settings</strong> and its people page (<strong>People</strong> in company-managed spaces, <strong>Access</strong> in team-managed ones).</li>
+<li>Write down who is in each role there, groups included, and compare with the defaults from step 1. A space that differs from the default is not wrong, but it is where surprises hide.</li>
+</ul>
+
+<h2 id="broad">3. Look for the two broad cases</h2>
+<ul>
+<li><strong>A whole group in a role.</strong> A group such as "everyone-at-the-company" placed in a role gives all its members that role. Open the group at admin.atlassian.com → Directory → Groups and compare its size with what you expected.</li>
+<li><strong>Everyone with product access.</strong> Jira's product access groups usually have names that begin "jira-" and end in "-users", for example jira-software-users. Putting one of them in a role gives the role to everyone with access to that product. In an administrator role, that makes everyone an administrator of the space. In any other role, everyone can do what the role allows.</li>
+</ul>
+<p>A group with a handful of named people is not a problem on its own. Neither is the group Jira uses so that installed apps can reach a space.</p>
+
+<h2 id="change">What to change</h2>
+<ul>
+<li><strong>Replace the broad group with a narrow one.</strong> Create a group of the people who need it and put that group in the role instead.</li>
+<li><strong>Replace the group with named people.</strong> For administrator roles in small teams, a short list of names is easier to check than a group.</li>
+<li><strong>Keep it, and say why.</strong> Some spaces are open to the whole company on purpose. Then the review is to confirm that decision and write it down.</li>
+</ul>
+<p>Change one space first and check that the people who need access still have it, before repeating the change in the others. To see everything else that lets someone into a space, read <a href="/ledgerstone/who-has-access-to-a-jira-space/">who has access to a Jira space</a>.</p>
+
+<h2 id="record">What to write down</h2>
+<ul>
+<li>The date, and who did the check.</li>
+<li>The roles and spaces you checked.</li>
+<li>Every broad role found, what you decided and why, and who owns that decision.</li>
+<li>Every change you made, with its date.</li>
+<li>Anything you could not check.</li>
+</ul>
+<p>Repeat it every quarter, or before an audit (see the <a href="/ledgerstone/jira-access-review-soc2-iso27001/">access review for SOC 2 and ISO 27001</a>). Roles are one of six checks in the <a href="/ledgerstone/jira-permission-audit-checklist/">Jira permission audit checklist</a>.</p>
+
+<h2 id="slow">Why this is slow across many spaces</h2>
+<p>The steps are small, but the count is large. Each space has its own members for every role, so a site with 80 spaces and 6 roles has 480 member lists to read, and the groups behind them have their own lists. Most teams check a handful of spaces and then stop. People move teams, new spaces start from the defaults, and the picture ages quickly.</p>
+
+<h2 id="ledgerstone">The same check on one page with Ledgerstone</h2>
+<p><a href="/ledgerstone/">Ledgerstone</a> is a Jira Cloud app that reads the roles across your site and shows them in its "Role assignments" table: the space, the role, the members and a severity. It reads the default members of each role, then the members in each space. A product access group in an administrator role is graded <span class="sev high">High</span>, and in any other role Medium. Named people and other groups are listed without a grade. A space it could not read completely is shown as not read, never as clean. The first audit runs when you open the app, then it runs by itself every week.</p>
+<ul>
+<li><strong>What counts as an administrator role:</strong> the one Jira itself marks as administrative, or a role named Administrator or Administrators.</li>
+<li><strong>Read-only:</strong> built on Atlassian Forge with read scopes only, so it cannot change anything in Jira. You change the roles yourself; Ledgerstone shows where they are.</li>
+<li><strong>Nothing leaves Atlassian:</strong> no network calls outside Atlassian.</li>
+<li><strong>Free for sites up to 10 users;</strong> then $1.50 per user per month, with a 30-day free trial.</li>
+</ul>
+<p><a href="https://marketplace.atlassian.com/apps/861443927/ledgerstone-permission-audit-for-jira?hosting=cloud&amp;tab=overview">Try Ledgerstone free on the Atlassian Marketplace</a>, read <a href="/ledgerstone/guide/">how it works</a>, or <a href="/ledgerstone/support/#contact">send us a message</a>.</p>
+<div class="note">Spotted a menu that moved? <a href="/ledgerstone/support/?topic=website-feedback#contact">Tell us</a> and we will update this page.</div>
+
+</article></div></main>
+<footer data-of="the brand"><a href="https://mapstoneapps.com/terms/">Terms</a> &middot; <a href="https://mapstoneapps.com/privacy/">Privacy</a> &middot; <a href="https://mapstoneapps.com/refunds/">Refunds</a><p>© 2026 VestaNabu LLC</p><p>Independent apps and workbooks for Atlassian Cloud. Not affiliated with Atlassian.</p><p>Atlassian, Jira and Confluence are trademarks of Atlassian.</p></footer>
+<script src="/site.js?v=6b08b9c7" defer></script>
+</body></html>
