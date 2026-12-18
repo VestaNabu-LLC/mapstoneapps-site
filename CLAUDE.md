@@ -5,11 +5,16 @@ are under its own path: the Atlassian apps `/ledgerstone/` and `/flagstone/`,
 and the Admin Kits `/adminkits/`. No shops and no other brand here: no link,
 menu item, trail or name of them (owner, 2026-11-22). Links and email
 addresses are mapstoneapps.com ones. The one exception (owner, 2026-12-18):
-the footer's "More from VestaNabu LLC" block (`Family` lines in
-`brand/frame.txt`) links every other VestaNabu LLC product, Monaidea
-included, as plain followed links with `?utm_source=mapstoneapps&utm_medium=footer`
-and the product name as the link text; the home page's Organization data names
-VestaNabu LLC as `parentOrganization`.
+the footer's "More from VestaNabu LLC" block links the company and every other
+VestaNabu LLC product, Monaidea included, as plain followed links with
+`?utm_source=mapstone&utm_medium=footer` and the product name as the link
+text; the home page's Organization data names the company as
+`parentOrganization`. Both come from the company's
+https://www.vestanabullc.com/products.json (this site's id there: `mapstone`;
+`site.json` "family"), never written by hand: `brand/family.mjs` fetches and
+checks it into `brand/family.json` (the built-in and last good copy, committed),
+the stamper builds from that copy, and `.github/workflows/family.yml` does
+this daily at 06:17 UTC and on "Run workflow".
 The business rules of the apps are in `CLAUDE.md` of `VestaNabu-LLC/ledgerstone`
 (it wins business-wide) and of `VestaNabu-LLC/flagstone`; they bind here too.
 Decisions about the brand and the sites live in the owner's claude.ai Project

@@ -1,0 +1,33 @@
+# Keeps the "More from VestaNabu LLC" footer in step with the company's list of
+# products (https://www.vestanabullc.com/products.json, site.json "family").
+# Once a day, and whenever it is started by hand (Actions > family > Run
+# workflow), it fetches the file (brand/family.mjs: 3 seconds at most, 100 KB
+# at most, version 1, every entry checked), stamps the site and commits what
+# changed to main, which GitHub Pages then serves. When the file cannot be
+# fetched or is not usable, brand/family.json, the last copy that worked, stays
+# as it is and nothing changes.
+name: family
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: family
+jobs:
+  family:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: node brand/family.mjs
+      - run: node brand/stamp.mjs .
+      - run: node --test brand/stamp.test.mjs
+      - name: Commit what changed
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then echo "The family list has not changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Family list: brand/family.json from products.json ($(node -p "require('./brand/family.json').updated"))"
+          git push

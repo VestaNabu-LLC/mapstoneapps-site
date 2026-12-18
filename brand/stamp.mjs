@@ -41,6 +41,10 @@
 // A finished page whose source is gone is removed.
 //
 // site.json: "base" (the site's address), "notes" (up to 2 more footer lines),
+// "family" ({"id": this site's id in VestaNabu LLC's products.json, "source":
+// its address}: every page's footer lists the company's other products, and
+// a home page whose structured data is an Organization gets the company as its
+// parentOrganization, both from brand/family.json, see brand/family.mjs),
 // "sections" (a product's own pages get a bar under the header: its name, its
 // mark as SVG path data in a 32 by 32 box, and its pages), "private" (other
 // top-level names GitHub Pages must not publish; pages/, brand/, site.json,
@@ -53,6 +57,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFamily } from './family.mjs';
 
 const BRAND = dirname(fileURLToPath(import.meta.url));
 const brandText = (name) => readFileSync(join(BRAND, name), 'utf8');
@@ -67,11 +72,11 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 const LINK = /^https:\/\/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+(\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]*)?$/;
 const words = (s, most) => [...s].length > 0 && [...s].length <= most && !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Co}\p{Cs}]/u.test(s);
-const MOST = { menu: 8, foot: 12, notes: 2, family: 10, bytes: 4096 };
+const MOST = { menu: 8, foot: 12, notes: 2, bytes: 4096 };
 
 export function readFrame(text) {
   if (Buffer.byteLength(text) > MOST.bytes) refuse(`frame.txt: longer than ${MOST.bytes} bytes`);
-  const frame = { brand: null, menu: [], foot: [], notes: [], family: null };
+  const frame = { brand: null, menu: [], foot: [], notes: [] };
   for (const line of text.replace(/\r/g, '').split('\n')) {
     if (line.trim() === '') continue;
     const bad = (why) => refuse(`frame.txt: ${why}: ${line}`);
@@ -82,15 +87,7 @@ export function readFrame(text) {
       if (url.length > 300 || !LINK.test(url)) bad('a link is an https address');
       return { name, url };
     };
-    if (parts[0] === 'Family' && parts.length === 2) {
-      if (frame.family) bad('there is one Family title line');
-      if (!words(parts[1], 60)) bad('a Family title is 1 to 60 characters');
-      frame.family = { title: parts[1], items: [] };
-    } else if (parts[0] === 'Family' && parts.length === 4) {
-      if (!frame.family) bad('a Family title line comes before its items');
-      if (!words(parts[3], 120)) bad('a Family item\'s line is 1 to 120 characters');
-      frame.family.items.push({ ...link(parts[1], parts[2]), line: parts[3] });
-    } else if (parts.length === 2 && parts[0] === 'Note') {
+    if (parts.length === 2 && parts[0] === 'Note') {
       if (!words(parts[1], 200)) bad('a note is 1 to 200 characters');
       frame.notes.push(parts[1]);
     } else if (parts.length === 2) {
@@ -104,16 +101,13 @@ export function readFrame(text) {
         frame[parts[0].toLowerCase()].push(l);
       }
     } else {
-      bad('not a Brand, Menu, Foot, Family or Note line');
+      bad('not a Brand, Menu, Foot or Note line');
     }
   }
   for (const list of ['menu', 'foot', 'notes']) {
     if (frame[list].length > MOST[list]) refuse(`frame.txt: more than ${MOST[list]} ${list} lines`);
   }
-  if (frame.family && !frame.family.items.length) refuse('frame.txt: a Family title with no items');
-  if (frame.family && frame.family.items.length > MOST.family) refuse(`frame.txt: more than ${MOST.family} Family items`);
   if (!frame.brand) refuse('frame.txt: no Brand line');
-  if (frame.family?.items.some((l) => new URL(l.url).hostname === new URL(frame.brand.url).hostname)) refuse('frame.txt: a Family item links to this same site');
   return frame;
 }
 
@@ -126,16 +120,24 @@ function header(frame, address) {
   const item = (l) => `<a href="${esc(l.url)}"${here(l.url) ? ' aria-current="true"' : ''}>${esc(l.name)}</a>`;
   return `<header data-of="${MARK}"><nav><a class="brand" href="${esc(frame.brand.url)}">${esc(frame.brand.name)}</a>${frame.menu.map(item).join('')}</nav></header>`;
 }
-// The family block: the company's other products, each a plain link with its
-// one line, above the footer's links. No pictures and no script.
-function family(frame) {
-  if (!frame.family) return '';
-  const item = (l) => `<li><a href="${esc(l.url)}">${esc(l.name)}</a> <span>${esc(l.line)}</span></li>`;
-  return `<div class="family"><h2>${esc(frame.family.title)}</h2><ul>${frame.family.items.map(item).join('')}</ul></div>`;
+// The family block: the company first, then its other products, in the
+// order of brand/family.json (from products.json, see brand/family.mjs), each
+// a plain followed link with its one line. No pictures and no script.
+export function familyList(family, id, base) {
+  const host = new URL(base).hostname;
+  const tag = (url) => { const u = new URL(url); u.searchParams.set('utm_source', id); u.searchParams.set('utm_medium', 'footer'); return u.href; };
+  return [family.company, ...family.products]
+    .filter((e) => e.id !== id && new URL(e.url).hostname !== host)
+    .map((e) => ({ name: e.name, url: tag(e.url), line: e.line }));
 }
-function footer(frame, notes) {
+function familyBlock(family, items) {
+  if (!family) return '';
+  const item = (l) => `<li><a href="${esc(l.url)}">${esc(l.name)}</a> <span>${esc(l.line)}</span></li>`;
+  return `<div class="family"><h2>More from ${esc(family.company.name)}</h2><ul>${items.map(item).join('')}</ul></div>`;
+}
+function footer(frame, notes, family = '') {
   const links = frame.foot.map((l) => `<a href="${esc(l.url)}">${esc(l.name)}</a>`).join(' &middot; ');
-  return `<footer data-of="${MARK}">${family(frame)}${links}${[...frame.notes, ...notes].map((n) => `<p>${esc(n)}</p>`).join('')}</footer>`;
+  return `<footer data-of="${MARK}">${family}${links}${[...frame.notes, ...notes].map((n) => `<p>${esc(n)}</p>`).join('')}</footer>`;
 }
 
 // ---------------------------------------------------------------- the stylesheets
@@ -262,6 +264,12 @@ function readSite(siteDir) {
     refuse('site.json: "private" is a list of top-level file or folder names');
   }
   site.private = [...PRIVATE, ...site.private];
+  if (site.family !== undefined) {
+    const f = site.family;
+    if (!f || typeof f.id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(f.id) || typeof f.source !== 'string' || !f.source.startsWith('https://')) {
+      refuse('site.json: "family" is {"id": this site\'s id in products.json, "source": its https address}');
+    }
+  }
   site.sections ??= {};
   for (const [key, s] of Object.entries(site.sections)) {
     const bad = (why) => refuse(`site.json: section "${key}": ${why}`);
@@ -286,12 +294,24 @@ function subBar(section, path) {
   return `<nav class="subnav" aria-label="${esc(section.name)}"><div class="subnav-in"><a class="subnav-name" href="${esc(home)}"><span class="mark"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${markPaths(section)}</svg></span>${esc(section.name)}</a>${section.pages.map(item).join('')}</div></nav>\n`;
 }
 
+// A page's structured data whose top is an Organization (the home page's)
+// names the company as its parentOrganization, from brand/family.json.
+function withParent(data, family) {
+  const json = JSON.parse(data);
+  if (!family || json['@type'] !== 'Organization') return data;
+  json.parentOrganization = { '@type': 'Organization', name: family.company.name, url: family.company.url };
+  return JSON.stringify(json).replace(/</g, '\\u003c');
+}
+
 // Everything the stamper writes for a site: a Map of path to text or bytes.
 // Refuses with every reason at once, so one run tells a page's writer all
 // there is to fix.
 export function buildSite(siteDir) {
   const site = readSite(siteDir);
   const frame = readFrame(brandText('frame.txt'));
+  const family = site.family ? readFamily() : null;
+  if (site.family && !family) refuse('brand/family.json: not a usable products.json (version 1, a company and at least one product that pass the checks in brand/family.mjs)');
+  const familyHtml = family ? familyBlock(family, familyList(family, site.family.id, site.base)) : '';
   const classes = knownClasses();
   const pagesDir = join(siteDir, 'pages');
   if (!existsSync(pagesDir)) refuse(`${siteDir}: no pages/ folder`);
@@ -360,12 +380,12 @@ export function buildSite(siteDir) {
       missing ? '' : `<meta property="og:site_name" content="${esc(frame.brand.name)}"><meta property="og:type" content="${og.type}"><meta property="og:title" content="${og.title}"><meta property="og:description" content="${og.description}"><meta property="og:url" content="${address}">${og.image ? `<meta property="og:image" content="${site.base}${og.image}"><meta name="twitter:card" content="summary_large_image">` : ''}`,
       `<link rel="icon" href="${section ? sectionIcon(section) : BRAND_ICON}">`,
       `<link rel="stylesheet" href="${v['style.css']}">`,
-      page.data ? `<script type="application/ld+json">${page.data}</script>` : '',
+      page.data ? `<script type="application/ld+json">${withParent(page.data, family)}</script>` : '',
       '</head><body>',
       '<div class="sky" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>',
       header(frame, address),
       (section ? subBar(section, path) : '') + page.main,
-      footer(frame, site.notes),
+      footer(frame, site.notes, familyHtml),
       `<script src="${v['site.js']}" defer></script>${page.form ? `<script src="${v['contact.js']}" defer></script>` : ''}`,
       '</body></html>',
     ].filter(Boolean).join('\n') + '\n');

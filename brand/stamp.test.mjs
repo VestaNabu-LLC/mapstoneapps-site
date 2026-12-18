@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Refused, buildSite, difference, readFrame, readPage, siteStyle, writeSite } from './stamp.mjs';
+import { Refused, buildSite, difference, familyList, readFrame, readPage, siteStyle, writeSite } from './stamp.mjs';
+import { checkFamily, readFamily } from './family.mjs';
 
 const BRAND = dirname(fileURLToPath(import.meta.url));
 const frameText = readFileSync(join(BRAND, 'frame.txt'), 'utf8');
@@ -31,16 +32,8 @@ test('the frame: ours reads', () => {
   assert.deepEqual(readFrame('Brand | A | https://a.example/\nT | https://a.example/t\nFoot | P | https://a.example/p\nNote | n'), {
     brand: { name: 'A', url: 'https://a.example/' }, menu: [],
     foot: [{ name: 'T', url: 'https://a.example/t' }, { name: 'P', url: 'https://a.example/p' }],
-    notes: ['n'], family: null,
+    notes: ['n'],
   });
-  assert.deepEqual(readFrame('Brand | A | https://a.example/\nFamily | More\nFamily | B | https://b.example/?x=1&y=2 | What B is').family, {
-    title: 'More', items: [{ name: 'B', url: 'https://b.example/?x=1&y=2', line: 'What B is' }],
-  });
-  assert.equal(frame.family.title, 'More from VestaNabu LLC');
-  for (const l of frame.family.items) {
-    assert.notEqual(new URL(l.url).hostname, 'mapstoneapps.com', `${l.name}: not this site`);
-    assert.equal(new URL(l.url).search, '?utm_source=mapstoneapps&utm_medium=footer', `${l.name}: only the footer tag`);
-  }
 });
 
 test('the frame: what is refused', () => {
@@ -53,13 +46,7 @@ test('the frame: what is refused', () => {
     [brand + 'Menu | A | https://a.example/ x', /https address/],
     [brand + `Menu | ${'n'.repeat(41)} | https://a.example/`, /1 to 40 characters/],
     [brand + `Note | ${'n'.repeat(201)}`, /1 to 200 characters/],
-    [brand + 'Link | A | https://a.example/', /not a Brand, Menu, Foot, Family or Note line/],
-    [brand + 'Family | B | https://b.example/ | b', /Family title line comes before/],
-    [brand + 'Family | More', /Family title with no items/],
-    [brand + 'Family | More\nFamily | Again', /one Family title line/],
-    [brand + 'Family | More\nFamily | A | https://a.example/x | a', /links to this same site/],
-    [brand + 'Family | More\n' + 'Family | B | https://b.example/ | b\n'.repeat(11), /more than 10 Family items/],
-    [brand + `Family | More\nFamily | B | https://b.example/ | ${'n'.repeat(121)}`, /1 to 120 characters/],
+    [brand + 'Link | A | https://a.example/', /not a Brand, Menu, Foot or Note line/],
     [brand + 'Note | a\nNote | b\nNote | c', /more than 2 notes/],
     [brand + 'Menu | A | https://a.example/\n'.repeat(9), /more than 8 menu/],
     [brand + `Note | ${'é'.repeat(190)}\n`.repeat(12), /longer than 4096 bytes/],
@@ -133,10 +120,9 @@ test('a site: every page gets the same frame, stylesheet and address', () => {
   const frame = readFrame(frameText);
   const menu = frame.menu.map((l) => `<a href="${l.url}">${l.name}</a>`).join('');
   const foot = frame.foot.map((l) => `<a href="${l.url}">${l.name}</a>`).join(' &middot; ');
-  const family = `<div class="family"><h2>${frame.family.title}</h2><ul>${frame.family.items.map((l) => `<li><a href="${l.url.replace(/&/g, '&amp;')}">${l.name}</a> <span>${l.line}</span></li>`).join('')}</ul></div>`;
   for (const [path, text] of html) {
     assert.ok(text.includes(`<header data-of="the brand"><nav><a class="brand" href="${frame.brand.url}">${frame.brand.name}</a>${menu}</nav></header>`), `${path}: the header`);
-    assert.ok(text.includes(`<footer data-of="the brand">${family}${foot}${frame.notes.map((n) => `<p>${n}</p>`).join('')}<p>A note of this site.</p></footer>`), `${path}: the footer`);
+    assert.ok(text.includes(`<footer data-of="the brand">${foot}${frame.notes.map((n) => `<p>${n}</p>`).join('')}<p>A note of this site.</p></footer>`), `${path}: the footer`);
     for (const once of ['<header data-of=', '<footer data-of=', '<link rel="stylesheet" href="/style.css?v=', '<meta charset="utf-8">', '<main', '<script src="/site.js?v=']) {
       assert.equal(text.split(once).length, 2, `${path}: ${once} once`);
     }
@@ -273,4 +259,64 @@ test('this repository\'s own site is stamped', () => {
   const out = buildSite(join(BRAND, '..'));
   assert.ok(out.get('index.html').includes('<header data-of="the brand">'));
   assert.deepEqual(difference(join(BRAND, '..')), { write: [], remove: [] }, 'run `node brand/stamp.mjs .` and commit what it writes');
+});
+
+// ---------------------------------------------------------------- the family list
+
+const entry = (id, more = {}) => ({ id, name: id.toUpperCase(), url: `https://${id}.example/`, line: `What ${id} is`, logo: `https://${id}.example/l.svg`, color: '#112233', ink: '#FFFFFF', privacy: null, terms: `https://${id}.example/terms`, ...more });
+const file = (products, more = {}) => ({ version: 1, updated: '2026-12-17', company: entry('co'), products, ...more });
+
+test('the family list: the checks on products.json', () => {
+  const f = checkFamily(file([entry('a'), entry('B'), entry('c', { name: '' }), entry('d', { line: 'x'.repeat(141) }), entry('e', { url: 'http://e.example/' }), entry('f', { color: 'red' }), entry('g', { terms: 'javascript:1' }), entry('h', { logo: null }), entry('i', { extra: 1 })]));
+  assert.deepEqual(f.products.map((p) => p.id), ['a', 'i'], 'only the entries that pass, in order');
+  assert.equal(f.products[1].extra, undefined, 'fields it does not use are dropped');
+  assert.equal(checkFamily(file([entry('a')], { version: 2 })), null, 'another version is not used');
+  assert.equal(checkFamily(file([entry('B')])), null, 'no product passes: not used');
+  assert.equal(checkFamily(file([entry('a')], { company: entry('co', { ink: '#fff' }) })), null, 'the company must pass');
+});
+
+test('the family list: the company first, this site left out, the footer tag only', () => {
+  const f = checkFamily(file([entry('a'), entry('me'), entry('b', { url: 'https://one.example/x' })]));
+  assert.deepEqual(familyList(f, 'me', 'https://one.example'), [
+    { name: 'CO', url: 'https://co.example/?utm_source=me&utm_medium=footer', line: 'What co is' },
+    { name: 'A', url: 'https://a.example/?utm_source=me&utm_medium=footer', line: 'What a is' },
+  ]);
+});
+
+test('the family list: ours is usable, and the footer and the home page use it', () => {
+  const f = readFamily();
+  assert.ok(f, 'brand/family.json passes the checks');
+  const out = buildSite(join(BRAND, '..'));
+  const items = familyList(f, 'mapstone', 'https://mapstoneapps.com');
+  assert.ok(items.length >= 2 && items[0].name === f.company.name);
+  for (const l of items) assert.ok(!l.url.includes('mapstoneapps.com'), `${l.name}: not this site`);
+  for (const [path, text] of out) {
+    if (!path.endsWith('.html')) continue;
+    assert.ok(text.includes(`<div class="family"><h2>More from ${f.company.name}</h2><ul>`), `${path}: the family block`);
+    for (const l of items) assert.ok(text.includes(`<a href="${l.url.replace(/&/g, '&amp;')}">${l.name}</a>`), `${path}: ${l.name}`);
+  }
+  assert.ok(out.get('index.html').includes(`"parentOrganization":{"@type":"Organization","name":"${f.company.name}","url":"${f.company.url}"}`));
+});
+
+test('the family list: a fetch that fails keeps the copy we have', async () => {
+  const { fetchFamily } = await import('./family.mjs');
+  const http = await import('node:http');
+  const good = JSON.stringify(file([entry('a')]));
+  const routes = { '/good': good, '/v2': JSON.stringify(file([entry('a')], { version: 2 })), '/big': ' '.repeat(101 * 1024) + good, '/html': '<html>' };
+  const server = http.createServer((req, res) => {
+    if (req.url === '/slow') return setTimeout(() => res.end(good), 4000);
+    if (!(req.url in routes)) { res.writeHead(404); return res.end(); }
+    res.end(routes[req.url]);
+  });
+  await new Promise((ok) => server.listen(0, ok));
+  const at = (p) => `http://localhost:${server.address().port}${p}`;
+  try {
+    assert.equal(await fetchFamily(at('/good')), good + '\n');
+    for (const [p, why] of [['/missing', /HTTP 404/], ['/v2', /version 1/], ['/big', /100 KB/], ['/html', /not JSON/], ['/slow', /abort|timeout/i]]) {
+      await assert.rejects(fetchFamily(at(p)), why, p);
+    }
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 });

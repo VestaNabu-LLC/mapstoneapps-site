@@ -2,6 +2,7 @@
   "base": "https://mapstoneapps.com",
   "notes": ["Independent apps and workbooks for Atlassian Cloud. Not affiliated with Atlassian.", "Atlassian, Jira and Confluence are trademarks of Atlassian."],
   "private": ["tools", "worker"],
+  "family": { "id": "mapstone", "source": "https://www.vestanabullc.com/products.json" },
   "sections": {
     "ledgerstone": {
       "name": "Ledgerstone",
