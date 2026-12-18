@@ -31,8 +31,16 @@ test('the frame: ours reads', () => {
   assert.deepEqual(readFrame('Brand | A | https://a.example/\nT | https://a.example/t\nFoot | P | https://a.example/p\nNote | n'), {
     brand: { name: 'A', url: 'https://a.example/' }, menu: [],
     foot: [{ name: 'T', url: 'https://a.example/t' }, { name: 'P', url: 'https://a.example/p' }],
-    notes: ['n'],
+    notes: ['n'], family: null,
   });
+  assert.deepEqual(readFrame('Brand | A | https://a.example/\nFamily | More\nFamily | B | https://b.example/?x=1&y=2 | What B is').family, {
+    title: 'More', items: [{ name: 'B', url: 'https://b.example/?x=1&y=2', line: 'What B is' }],
+  });
+  assert.equal(frame.family.title, 'More from VestaNabu LLC');
+  for (const l of frame.family.items) {
+    assert.notEqual(new URL(l.url).hostname, 'mapstoneapps.com', `${l.name}: not this site`);
+    assert.equal(new URL(l.url).search, '?utm_source=mapstoneapps&utm_medium=footer', `${l.name}: only the footer tag`);
+  }
 });
 
 test('the frame: what is refused', () => {
@@ -45,7 +53,13 @@ test('the frame: what is refused', () => {
     [brand + 'Menu | A | https://a.example/ x', /https address/],
     [brand + `Menu | ${'n'.repeat(41)} | https://a.example/`, /1 to 40 characters/],
     [brand + `Note | ${'n'.repeat(201)}`, /1 to 200 characters/],
-    [brand + 'Link | A | https://a.example/', /not a Brand, Menu, Foot or Note line/],
+    [brand + 'Link | A | https://a.example/', /not a Brand, Menu, Foot, Family or Note line/],
+    [brand + 'Family | B | https://b.example/ | b', /Family title line comes before/],
+    [brand + 'Family | More', /Family title with no items/],
+    [brand + 'Family | More\nFamily | Again', /one Family title line/],
+    [brand + 'Family | More\nFamily | A | https://a.example/x | a', /links to this same site/],
+    [brand + 'Family | More\n' + 'Family | B | https://b.example/ | b\n'.repeat(11), /more than 10 Family items/],
+    [brand + `Family | More\nFamily | B | https://b.example/ | ${'n'.repeat(121)}`, /1 to 120 characters/],
     [brand + 'Note | a\nNote | b\nNote | c', /more than 2 notes/],
     [brand + 'Menu | A | https://a.example/\n'.repeat(9), /more than 8 menu/],
     [brand + `Note | ${'é'.repeat(190)}\n`.repeat(12), /longer than 4096 bytes/],
@@ -119,9 +133,10 @@ test('a site: every page gets the same frame, stylesheet and address', () => {
   const frame = readFrame(frameText);
   const menu = frame.menu.map((l) => `<a href="${l.url}">${l.name}</a>`).join('');
   const foot = frame.foot.map((l) => `<a href="${l.url}">${l.name}</a>`).join(' &middot; ');
+  const family = `<div class="family"><h2>${frame.family.title}</h2><ul>${frame.family.items.map((l) => `<li><a href="${l.url.replace(/&/g, '&amp;')}">${l.name}</a> <span>${l.line}</span></li>`).join('')}</ul></div>`;
   for (const [path, text] of html) {
     assert.ok(text.includes(`<header data-of="the brand"><nav><a class="brand" href="${frame.brand.url}">${frame.brand.name}</a>${menu}</nav></header>`), `${path}: the header`);
-    assert.ok(text.includes(`<footer data-of="the brand">${foot}${frame.notes.map((n) => `<p>${n}</p>`).join('')}<p>A note of this site.</p></footer>`), `${path}: the footer`);
+    assert.ok(text.includes(`<footer data-of="the brand">${family}${foot}${frame.notes.map((n) => `<p>${n}</p>`).join('')}<p>A note of this site.</p></footer>`), `${path}: the footer`);
     for (const once of ['<header data-of=', '<footer data-of=', '<link rel="stylesheet" href="/style.css?v=', '<meta charset="utf-8">', '<main', '<script src="/site.js?v=']) {
       assert.equal(text.split(once).length, 2, `${path}: ${once} once`);
     }

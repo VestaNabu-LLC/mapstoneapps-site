@@ -11,4 +11,11 @@ footer[data-of]{max-width:1120px;margin:64px auto 0;padding:28px 20px 40px;borde
 footer[data-of] a{color:var(--dim);text-decoration:none}
 footer[data-of] a:hover{color:var(--fg)}
 footer[data-of] p{margin:12px 0 0;color:var(--dim)}
+footer[data-of] .family{margin:0 0 24px;padding:0 0 22px;border-bottom:1px solid var(--line)}
+footer[data-of] .family h2{margin:0 0 10px;font:600 13px/1.4 var(--display);color:var(--muted);letter-spacing:.01em}
+footer[data-of] .family ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 24px}
+footer[data-of] .family li{line-height:1.5}
+footer[data-of] .family span{display:block}
+footer[data-of] .family a{color:var(--muted);font-weight:600}
+footer[data-of] .family a:hover{color:var(--fg)}
 @media (max-width:640px){header[data-of]{position:static}header[data-of] nav{gap:8px 16px}header[data-of] .brand{width:100%}}

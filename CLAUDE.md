@@ -4,7 +4,12 @@
 are under its own path: the Atlassian apps `/ledgerstone/` and `/flagstone/`,
 and the Admin Kits `/adminkits/`. No shops and no other brand here: no link,
 menu item, trail or name of them (owner, 2026-11-22). Links and email
-addresses are mapstoneapps.com ones.
+addresses are mapstoneapps.com ones. The one exception (owner, 2026-12-18):
+the footer's "More from VestaNabu LLC" block (`Family` lines in
+`brand/frame.txt`) links every other VestaNabu LLC product, Monaidea
+included, as plain followed links with `?utm_source=mapstoneapps&utm_medium=footer`
+and the product name as the link text; the home page's Organization data names
+VestaNabu LLC as `parentOrganization`.
 The business rules of the apps are in `CLAUDE.md` of `VestaNabu-LLC/ledgerstone`
 (it wins business-wide) and of `VestaNabu-LLC/flagstone`; they bind here too.
 Decisions about the brand and the sites live in the owner's claude.ai Project
