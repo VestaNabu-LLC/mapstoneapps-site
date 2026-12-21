@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jira permission schemes: how to find grants that are too wide</title><meta name="description" content="A permission scheme says who can do what in a Jira space, and one scheme can serve many spaces. How to read your schemes by hand in Jira Cloud, which grants matter most, what to change, and what to write down."><meta name="theme-color" content="#070a12">
+<link rel="canonical" href="https://mapstoneapps.com/ledgerstone/jira-permission-schemes/">
+<meta property="og:site_name" content="Mapstone Apps"><meta property="og:type" content="article"><meta property="og:title" content="Jira permission schemes: how to find grants that are too wide"><meta property="og:description" content="List the schemes, read the permissions that matter most, find the wide audiences, and narrow them."><meta property="og:url" content="https://mapstoneapps.com/ledgerstone/jira-permission-schemes/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%236366f1%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate(4%204)%20scale(.75)%22%3E%3Cpath%20d%3D%22M16%203%205%207v8c0%207%204.7%2011.7%2011%2014%206.3-2.3%2011-7%2011-14V7L16%203Z%22%2F%3E%3Cpath%20d%3D%22M10%2013h12M10%2017.5h12M12.5%2022h7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="/style.css?v=278e5dbb">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Jira permission schemes: how to find grants that are too wide","datePublished":"2026-12-21","dateModified":"2026-12-21","author":{"@type":"Organization","name":"Mapstone Apps"},"publisher":{"@type":"Organization","name":"Mapstone Apps","url":"https://mapstoneapps.com/"},"mainEntityOfPage":"https://mapstoneapps.com/ledgerstone/jira-permission-schemes/"}</script>
+</head><body>
+<div class="sky" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<header data-of="the brand"><nav><a class="brand" href="https://mapstoneapps.com/">Mapstone Apps</a><a href="https://mapstoneapps.com/ledgerstone/" aria-current="true">Ledgerstone</a><a href="https://mapstoneapps.com/flagstone/">Flagstone</a><a href="https://mapstoneapps.com/adminkits/">Admin Kits</a><a href="https://mapstoneapps.com/#contact">Contact</a></nav></header>
+<nav class="subnav" aria-label="Ledgerstone"><div class="subnav-in"><a class="subnav-name" href="/ledgerstone/"><span class="mark"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3 5 7v8c0 7 4.7 11.7 11 14 6.3-2.3 11-7 11-14V7L16 3Z"/><path d="M10 13h12M10 17.5h12M12.5 22h7"/></svg></span>Ledgerstone</a><a href="/ledgerstone/">Overview</a><a href="/ledgerstone/guide/">Guide</a><a href="/ledgerstone/support/">Support</a><a href="/ledgerstone/privacy/">Privacy</a><a href="/ledgerstone/security/">Security</a></div></nav>
+<main>
+<header class="doc-head"><span class="eyebrow"><i></i>Security guide</span>
+<h1>Jira permission schemes: <span class="grad">grants that are too wide</span></h1>
+<p class="lede">A permission scheme is the list that says who can do what in a Jira space. Most of the time it is set up once and never read again. Here is how to read your schemes by hand, which grants matter most, which audiences to look for, what to change, and what to write down.</p>
+<p class="doc-meta">Published 21 December 2026 · Jira Cloud · A practical guide, not legal advice</p></header>
+
+<div class="doc">
+<nav class="toc" aria-label="Contents"><b>Contents</b><ol>
+<li><a href="#what">What a scheme is</a></li><li><a href="#list">1. List the schemes</a></li><li><a href="#permissions">2. The permissions that matter most</a></li><li><a href="#wide">3. The wide audiences</a></li><li><a href="#shared">4. Schemes used by many spaces</a></li><li><a href="#change">What to change</a></li><li><a href="#record">What to write down</a></li><li><a href="#slow">Why this is slow</a></li><li><a href="#ledgerstone">The same check on one page</a></li>
+</ol></nav>
+<article>
+
+<h2 id="what">What a scheme is</h2>
+<p>A scheme is a table of permissions (Browse Projects, Edit Issues, Administer Projects and so on). Each permission lists who holds it: a group, a role, a named person, or a wide audience. One scheme can be used by many spaces, so one wide grant can reach all of them.</p>
+<div class="note"><strong>Names changed.</strong> Jira Cloud now calls projects <strong>spaces</strong> and issues <strong>work items</strong>. If a menu path below does not match your screen, use the search box in Jira settings.</div>
+
+<h2 id="list">1. List the schemes</h2>
+<ul>
+<li>Go to Settings (the gear icon) → Work items → Permission schemes (older sites call it Issues). You need the <strong>Administer Jira</strong> global permission.</li>
+<li>Write down every scheme and the spaces that use it.</li>
+</ul>
+
+<h2 id="permissions">2. Read the permissions that matter most</h2>
+<p>You do not need to read every row first. Start with these:</p>
+<ul>
+<li><strong>Browse Projects.</strong> Whoever holds it can see the space and its work. This is the grant that decides whether a space is private.</li>
+<li><strong>Administer Projects.</strong> Whoever holds it can change the space's settings and people.</li>
+<li><strong>Delete permissions.</strong> Delete Issues, Delete All Comments, Delete All Attachments and Delete All Worklogs let a holder remove other people's work.</li>
+<li><strong>Permissions that change structure or hide work,</strong> such as Edit Workflow, Edit Issue Layout and Set Issue Security.</li>
+</ul>
+
+<h2 id="wide">3. Look for the wide audiences</h2>
+<p>In each row, read who the permission is granted to and look for:</p>
+<ul>
+<li><strong>Anyone on the web.</strong> No login at all. This is rarely right, and never right for an administrative or delete permission. More in <a href="/ledgerstone/jira-anonymous-access/">Jira anonymous access</a>.</li>
+<li><strong>Any logged-in user,</strong> or any user with access to a product. Everyone with an account on your site holds the permission.</li>
+<li><strong>Product access groups.</strong> Jira's product access groups usually have names that begin "jira-" and end in "-users", for example jira-software-users. A grant to one of them reaches everyone with access to that product: the same audience under a different name.</li>
+</ul>
+<p>Grants to a named group, role or person are narrower, though a role or a group can itself be large (see <a href="/ledgerstone/jira-space-roles/">Jira space roles held by too many people</a>).</p>
+
+<h2 id="shared">4. Find the schemes used by many spaces</h2>
+<p>Note the schemes with the most spaces. A wide grant in a scheme shared by thirty spaces is thirty findings, and one fix covers all thirty. A change also lands in all thirty at once, so check who will lose access before you save.</p>
+
+<h2 id="change">What to change</h2>
+<ul>
+<li><strong>Replace it with a narrow group or role.</strong> Create a group of the people who need the permission, or use a role, and grant it to that instead.</li>
+<li><strong>Remove it.</strong> Some grants are left over from an old setup and nobody relies on them.</li>
+<li><strong>Keep it, and say why.</strong> Some spaces are open on purpose, such as a public documentation space. Then the review is to confirm the decision and record it.</li>
+</ul>
+<p>Change one scheme first, then ask someone who should still have access to confirm they do. To see everything else that lets someone into a space, read <a href="/ledgerstone/who-has-access-to-a-jira-space/">who has access to a Jira space</a>.</p>
+
+<h2 id="record">What to write down</h2>
+<ul>
+<li>The date, and who did the check.</li>
+<li>The schemes and spaces you checked.</li>
+<li>Every wide grant found, what you decided and why, and who owns that decision.</li>
+<li>Every change you made, with its date.</li>
+<li>Anything you could not check.</li>
+</ul>
+<p>Repeat it every quarter, or before an audit (see the <a href="/ledgerstone/jira-access-review-soc2-iso27001/">access review for SOC 2 and ISO 27001</a>). Schemes are one of six checks in the <a href="/ledgerstone/jira-permission-audit-checklist/">Jira permission audit checklist</a>.</p>
+
+<h2 id="slow">Why this is slow by hand</h2>
+<p>Each scheme has dozens of permissions with several holders each, and you still need to match schemes to spaces. Most teams check the schemes they remember and then stop.</p>
+
+<h2 id="ledgerstone">The same check on one page with Ledgerstone</h2>
+<p><a href="/ledgerstone/">Ledgerstone</a> is a Jira Cloud app that reads every permission scheme on your site, with all its grants, and shows them in its "Permission schemes" section: each scheme, the number of spaces that use it, and its counts of High and Medium grants. A "Flagged grants" table lists the scheme, the permission, who it is granted to and a severity. The first audit runs when you open the app, then it runs by itself every week.</p>
+<ul>
+<li><strong><span class="sev high">High</span>:</strong> any grant to anonymous users, and an administrative or destructive permission (Administer Projects, Edit Workflow, Edit Issue Layout, Delete Issues, Delete All Comments, Delete All Attachments, Delete All Worklogs, Set Issue Security) granted to every logged-in user or to a product access group.</li>
+<li><strong>Medium:</strong> any other permission granted to every logged-in user, to everyone with access to a product, or to a product access group.</li>
+<li><strong>Listed without a grade:</strong> grants to a specific group, person or role.</li>
+<li><strong>Read-only:</strong> built on Atlassian Forge with read scopes only, so it cannot change anything in Jira. You change the schemes yourself; Ledgerstone shows where they are.</li>
+<li><strong>Nothing leaves Atlassian:</strong> no network calls outside Atlassian.</li>
+<li><strong>Free for sites up to 10 users;</strong> then $1.50 per user per month, with a 30-day free trial.</li>
+</ul>
+<p><a href="https://marketplace.atlassian.com/apps/861443927/ledgerstone-permission-audit-for-jira?hosting=cloud&amp;tab=overview">Try Ledgerstone free on the Atlassian Marketplace</a>, read <a href="/ledgerstone/guide/">how it works</a>, or <a href="/ledgerstone/support/#contact">send us a message</a>.</p>
+<div class="note">Spotted a menu that moved? <a href="/ledgerstone/support/?topic=website-feedback#contact">Tell us</a> and we will update this page.</div>
+
+</article></div></main>
+<footer data-of="the brand"><div class="family"><h2>More from VestaNabu LLC</h2><ul><li><a href="https://www.vestanabullc.com/?utm_source=mapstone&amp;utm_medium=footer">VestaNabu LLC</a> <span>The company behind these products</span></li><li><a href="https://checkometer.com/?utm_source=mapstone&amp;utm_medium=footer">Checkometer</a> <span>Free contractor license, moving company and Medicare drug coverage checks</span></li><li><a href="https://www.vestanabu.com/?utm_source=mapstone&amp;utm_medium=footer">VestaNabu</a> <span>Private family photo library</span></li><li><a href="https://www.monaidea.com/?utm_source=mapstone&amp;utm_medium=footer">Monaidea</a> <span>Forms and logs for small trade businesses</span></li><li><a href="https://www.pawcrumbs.com/?utm_source=mapstone&amp;utm_medium=footer">PawCrumbs</a> <span>Lost pet alerts for your neighborhood</span></li><li><a href="https://snap2local.com/?utm_source=mapstone&amp;utm_medium=footer">snap2local</a> <span>Free local marketplace</span></li></ul></div><a href="https://mapstoneapps.com/terms/">Terms</a> &middot; <a href="https://mapstoneapps.com/privacy/">Privacy</a> &middot; <a href="https://mapstoneapps.com/refunds/">Refunds</a><p>© 2026 VestaNabu LLC</p><p>Independent apps and workbooks for Atlassian Cloud. Not affiliated with Atlassian.</p><p>Atlassian, Jira and Confluence are trademarks of Atlassian.</p></footer>
+<script src="/site.js?v=6b08b9c7" defer></script>
+</body></html>
